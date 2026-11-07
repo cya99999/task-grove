@@ -11,6 +11,16 @@ from task_grove.model import Forest, InvalidTree, validate
 
 
 class ForestTests(unittest.TestCase):
+    def test_in_progress_list_spans_dates_and_prioritizes(self):
+        ordinary=self.f.add('未定日期进行中',self.r,in_progress=True)
+        priority=self.f.add('未来进行中',self.r,in_progress=True,priority=True,planned_for='2099-01-01')
+        self.f.add('非进行中',self.r,priority=True)
+        self.assertEqual([key for _,key in self.f.in_progress_tasks()],[priority,ordinary])
+        self.f.edit(priority,in_progress=False)
+        self.assertEqual([key for _,key in self.f.in_progress_tasks()],[ordinary])
+        self.f.complete(ordinary)
+        self.assertEqual(self.f.in_progress_tasks(),[])
+
     def test_small_completion_preserves_presentation_without_changing_title(self):
         key=self.f.add_lines(self.a,['检查细节'])[0]
         self.f.complete(key)

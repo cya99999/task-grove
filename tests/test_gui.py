@@ -25,7 +25,7 @@ class GuiTests(unittest.TestCase):
     def test_small_completed_prefix(self):
         key=self.forest.add_lines('read',['检查细节'])[0]
         self.forest.complete(key)
-        self.window.task_tabs.setCurrentIndex(3);APP.processEvents()
+        self.window.task_tabs.setCurrentIndex(4);APP.processEvents()
         rows=[self.window.ready_list.item(i).text() for i in range(self.window.ready_list.count())]
         self.assertTrue(any('✓ （小）检查细节' in text for text in rows))
 
@@ -34,6 +34,7 @@ class GuiTests(unittest.TestCase):
         dialog=TaskDialog(self.window,'编辑任务',self.forest.nodes['readlog'])
         dialog.in_progress.setChecked(True)
         self.forest.edit('readlog',**dialog.values());self.window.refresh();APP.processEvents()
+        self.window.task_tabs.setCurrentIndex(1);APP.processEvents()
         self.assertIn('readlog',self.window.view.today_keys)
         self.assertTrue(self.window.findChildren(QLabel,'inProgress'))
         self.assertTrue(self.window.findChildren(QLabel,'priority'))
@@ -46,8 +47,8 @@ class GuiTests(unittest.TestCase):
     def test_today_highlights_and_later_tab_order(self):
         self.forest.edit('readlog',priority=True,planned_for='')
         self.window.refresh()
-        self.assertEqual([self.window.task_tabs.tabText(i) for i in range(4)],['今日预计完成','已定时任务','非今日优先','已完成'])
-        self.window.task_tabs.setCurrentIndex(2)
+        self.assertEqual([self.window.task_tabs.tabText(i) for i in range(5)],['今日预计完成','正在完成','已定时任务','非今日优先','已完成'])
+        self.window.task_tabs.setCurrentIndex(3)
         self.assertTrue(any(key=='readlog' for _,key in self.forest.priority_later()))
         self.forest.edit('readlog',planned_for=date.today().isoformat())
         self.window.refresh()
@@ -58,7 +59,7 @@ class GuiTests(unittest.TestCase):
         self.window.bottom_splitter.setSizes([180,300]);APP.processEvents()
         self.assertGreater(self.window.ready_list.height(),150)
         self.forest.complete('readlog')
-        self.window.task_tabs.setCurrentIndex(3);APP.processEvents()
+        self.window.task_tabs.setCurrentIndex(4);APP.processEvents()
         texts=[self.window.ready_list.item(i).text() for i in range(self.window.ready_list.count())]
         self.assertTrue(any('✓' in text for text in texts))
         self.assertFalse(self.window.time_filter.isVisible())
@@ -130,7 +131,7 @@ class GuiTests(unittest.TestCase):
     def test_scheduled_list_includes_deep_nodes_across_categories(self):
         self.forest.edit('note', due_at=time.time() + 500)
         self.window.locate('water')
-        self.window.task_tabs.setCurrentIndex(1)
+        self.window.task_tabs.setCurrentIndex(2)
         self.window.refresh_bottom()
         self.assertIn('2 项', self.window.ready_label.text())
         self.assertEqual(self.window.ready_list.count(), 2)
@@ -264,7 +265,7 @@ class GuiTests(unittest.TestCase):
         labels = [label.text() for label in row.findChildren(QLabel)]
         self.assertIn('★ 优先', labels)
         self.assertIn(self.forest.nodes['read']['title'], labels)
-        self.window.task_tabs.setCurrentIndex(1)
+        self.window.task_tabs.setCurrentIndex(2)
         self.assertTrue(self.window.time_filter.isVisible())
 
     def test_editor_saves_today_and_priority_flags(self):

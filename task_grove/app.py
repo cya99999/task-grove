@@ -850,6 +850,7 @@ class Window(QMainWindow):
         ready_top = QHBoxLayout()
         self.task_tabs = QTabBar()
         self.task_tabs.addTab('今日预计完成')
+        self.task_tabs.addTab('正在完成')
         self.task_tabs.addTab('已定时任务')
         self.task_tabs.addTab('非今日优先')
         self.task_tabs.addTab('已完成')
@@ -934,7 +935,7 @@ class Window(QMainWindow):
         self.view.today_keys = {key for _, key in self.forest.planned_today()}
         scroll = self.ready_list.verticalScrollBar().value()
         self.ready_list.clear()
-        completed = self.task_tabs.currentIndex() == 3
+        completed = self.task_tabs.currentIndex() == 4
         if completed:
             self.time_filter.hide()
             records = self.forest.completed()
@@ -955,10 +956,11 @@ class Window(QMainWindow):
                 self.ready_list.addItem('最近七天暂无已完成任务。')
             self.ready_list.verticalScrollBar().setValue(scroll)
             return
-        scheduled = self.task_tabs.currentIndex() == 1
+        scheduled = self.task_tabs.currentIndex() == 2
         self.time_filter.setVisible(scheduled)
-        later = self.task_tabs.currentIndex() == 2
-        tasks = self.forest.scheduled(self.time_filter.currentData() or 'all') if scheduled else self.forest.priority_later() if later else self.forest.planned_today()
+        later = self.task_tabs.currentIndex() == 3
+        progress_view = self.task_tabs.currentIndex() == 1
+        tasks = self.forest.scheduled(self.time_filter.currentData() or 'all') if scheduled else self.forest.priority_later() if later else self.forest.in_progress_tasks() if progress_view else self.forest.planned_today()
         self.ready_label.setText(f'{len(tasks)} 项')
         for root, key in tasks:
             node = self.forest.nodes[key]
@@ -981,6 +983,8 @@ class Window(QMainWindow):
             details = schedule_text(node)
             if later:
                 details = ('预计 ' + node['planned_for'] if node.get('planned_for') else '未安排今日') + (' · ' + details if details else '')
+            elif progress_view:
+                details = self.forest.nodes[root]['title'] + (' · ' + details if details else '')
             elif not scheduled:
                 details = self.forest.today_source(key) + (' · ' + details if details else '')
             meta = QLabel(details)
@@ -997,7 +1001,7 @@ class Window(QMainWindow):
             self.ready_list.addItem(item)
             self.ready_list.setItemWidget(item, row)
         if not tasks:
-            self.ready_list.addItem('暂无非今日优先任务。勾选「优先」且未列入今日的任务会显示在这里。' if later else ('暂无定时任务。编辑任一任务，指定开始或截止时间。' if scheduled else '今日暂无预计任务。编辑节点勾选「建议今日完成」，今日定时任务也会自动列入。'))
+            self.ready_list.addItem('暂无正在完成的任务。右击节点并勾选「正在完成」即可加入。' if progress_view else ('暂无非今日优先任务。勾选「优先」且未列入今日的任务会显示在这里。' if later else ('暂无定时任务。编辑任一任务，指定开始或截止时间。' if scheduled else '今日暂无预计任务。编辑节点勾选「建议今日完成」，今日定时任务也会自动列入。')))
         self.ready_list.verticalScrollBar().setValue(scroll)
 
     def find_task(self, text):

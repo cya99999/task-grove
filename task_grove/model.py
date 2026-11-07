@@ -392,6 +392,11 @@ class Forest:
                 result.append((self.category(key), key))
         return sorted(result, key=lambda pair: not self.nodes[pair[1]].get('priority', False))
 
+    def in_progress_tasks(self):
+        tasks = [(self.category(key), key) for key, node in self.nodes.items()
+                 if node['kind'] == 'task' and node.get('in_progress', False)]
+        return sorted(tasks, key=lambda pair: not self.nodes[pair[1]].get('priority', False))
+
     def priority_later(self, now=None):
         today = {key for _, key in self.planned_today(now)}
         return [(self.category(key), key) for key, node in self.nodes.items()
