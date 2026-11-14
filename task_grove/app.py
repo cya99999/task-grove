@@ -948,7 +948,7 @@ class Window(QMainWindow):
                     heading = QListWidgetItem(stamp.strftime('%Y-%m-%d'))
                     heading.setFlags(Qt.ItemFlag.NoItemFlags)
                     self.ready_list.addItem(heading)
-                small = '（小）' if record.get('presentation') == 'line' else ''
+                small = ('（小）' + (record['parent_title'] + '：' if record.get('parent_title') else '')) if record.get('presentation') == 'line' else ''
                 item = QListWidgetItem(f"✓ {small}{record['title']}  ·  {record['category']}  ·  {stamp:%H:%M}")
                 item.setToolTip(item.text())
                 self.ready_list.addItem(item)

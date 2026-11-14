@@ -27,7 +27,7 @@ class GuiTests(unittest.TestCase):
         self.forest.complete(key)
         self.window.task_tabs.setCurrentIndex(4);APP.processEvents()
         rows=[self.window.ready_list.item(i).text() for i in range(self.window.ready_list.count())]
-        self.assertTrue(any('✓ （小）检查细节' in text for text in rows))
+        self.assertTrue(any('✓ （小）'+self.forest.nodes['read']['title']+'：检查细节' in text for text in rows))
 
     def test_in_progress_edit_and_badge_coexist_with_today_and_priority(self):
         self.forest.edit('readlog',priority=True,planned_for=date.today().isoformat())

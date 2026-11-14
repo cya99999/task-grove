@@ -27,6 +27,10 @@ class ForestTests(unittest.TestCase):
         record=self.f.completed()[0]
         self.assertEqual(record['presentation'],'line')
         self.assertEqual(record['title'],'检查细节')
+        self.assertEqual(record['parent_title'],self.f.nodes[self.a]['title'])
+        saved_parent=record['parent_title']
+        self.f.edit(self.a,title='后来重命名')
+        self.assertEqual(self.f.completed()[0]['parent_title'],saved_parent)
         self.assertEqual(Forest(self.path).completed()[0]['presentation'],'line')
 
     def test_in_progress_persists_and_undoes_without_changing_plan(self):
